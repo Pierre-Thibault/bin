@@ -1,5 +1,6 @@
-#!/usr/bin/env nix-shell
-#! nix-shell -i python3 -p python3Packages.fastmcp python3Packages.caldav python3Packages.icalendar
+#!/home/pierre/.local/share/agenda-mcp/env/bin/python3
+# Interpreter env is defined in ~/bin/agenda-mcp.nix; rebuild with:
+#   nix-build ~/bin/agenda-mcp.nix -o ~/.local/share/agenda-mcp/env
 
 """agenda-mcp — MCP server for adding appointments to iCloud Calendar.
 
