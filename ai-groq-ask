@@ -62,6 +62,15 @@ response=$(curl -s http://groq.proxy:4140/openai/v1/chat/completions \
 
 answer=$(echo "$response" | jq -r '.choices[0].message.content // "Erreur : aucune réponse de l'\''API"')
 
+# On Wayland the clipboard is served by the app that copied: once yad exits,
+# anything copied from its window is gone (CopyQ does not take over for it).
+# Record clipboard changes while the window is open so we can hand the last
+# one over to wl-copy, which keeps serving it after this script exits.
+clip_tmp=$(mktemp)
+trap 'rm -f "$clip_tmp"' EXIT
+wl-paste --type text --no-newline --watch sh -c 'cat > "$1"' _ "$clip_tmp" &
+watch_pid=$!
+
 # Display the answer in a scrollable, wrapping text box
 echo "$answer" | yad \
   --text-info \
@@ -72,3 +81,11 @@ echo "$answer" | yad \
   --fontname="monospace 11" \
   --escape-ok \
   --button="Fermer":0
+
+kill "$watch_pid" 2>/dev/null
+wait "$watch_pid" 2>/dev/null
+
+# Only act if the clipboard was left empty, i.e. yad owned it
+if ! wl-paste --list-types &>/dev/null && [ -s "$clip_tmp" ]; then
+  wl-copy < "$clip_tmp"
+fi
