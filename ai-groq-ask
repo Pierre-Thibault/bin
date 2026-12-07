@@ -22,15 +22,19 @@ if [ -n "$context" ]; then
     --field="Contexte:TXT" "$context" \
     --field="Question" \
     --focus-field=2 \
+    --response=0 \
     --button="Annuler":1 \
     --button="Envoyer":0)
-  # yad --form outputs fields separated by |
-  question=$(echo "$result" | cut -d'|' -f2)
+  # yad --form outputs "context|question|"; take the last field so a "|"
+  # inside the context does not shift the question
+  question=${result%|}
+  question=${question##*|}
 else
   question=$(yad --entry \
     --title="Question à l'IA" \
     --text="Question" \
     --width=600 \
+    --response=0 \
     --button="Annuler":1 \
     --button="Envoyer":0)
 fi
